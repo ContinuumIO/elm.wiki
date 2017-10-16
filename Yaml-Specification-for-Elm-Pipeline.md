@@ -1,3 +1,5 @@
+This page has a few notes on the goals of the YAML spec for Elm Pipeline, a YAML spec for serializing a Pipeline's steps.
+
 The restructuring of scikit-learn interactions with dask and xarray will help
 us use YAML (text) specifications:
 
