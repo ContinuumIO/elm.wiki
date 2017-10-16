@@ -1,6 +1,6 @@
 # Working with Elm + Dask + Scikit-learn
 
-This script uses LANDSAT data for a Pipeline of transformations and discusses current status of Elm with respect to xarray + scikit-learn + dask interactions
+This script uses LANDSAT data for a Pipeline of transformations and discusses current status of Elm with respect to xarray + scikit-learn + dask interactions:
 
 #### Imports
 ```
@@ -40,8 +40,10 @@ from xarray_filters.pipeline import Generic, Step
 from xarray_filters.pipe_utils import data_vars_func
 from xarray_filters.pipe_utils import for_each_array
 ```
+
 #### LayerSpec - Controlling which variables to read
-`LayerSpec` controls which files to read and their resolution.  Note we have addressed a naming issue ("bands" throughout the code became "layers").
+`LayerSpec` controls which files to read and their resolution. Note we have addressed a naming issue ("bands" throughout the code became "layers").
+
 ```
 LAYER_SPECS = [LayerSpec(search_key='name',
                          search_value='B{}.TIF'.format(layer),
@@ -52,10 +54,12 @@ SAMPLE = dict(row=33, path=15, months=tuple(range(1,13)))
 NORMALIZED_DIFFS = ('nbr', 'ndsi', 'ndwi', 'ndvi')
 DEFAULT_LAYERS = [layer_spec.name for layer_spec in LAYER_SPECS]
 ```
+
 ### `Step` from `xarray_filters`
 We have `Step` as a new class for making a scikit-learn parameterizable step of a `Pipeline`.
 
 Here's a `Step` that is actually a sampler from files.  This is one way in which cross validation in Elm will differ from how people are used to it in scikit-learn.  Generally people assemble a big matrix and then subset to cross validate from there, but we will (are starting to) allow cross validation over file name groupings or any other argument that may determine how inputs are formed.
+
 ```
 class Sampler(Step):
     sample_args = None
@@ -79,6 +83,7 @@ class Sampler(Step):
 
 ### `Step` allows any function to be parameterized for xarray data structures
 The following allows radiance or reflectance may be set as a hyperparameter:
+
 ```
 def to_radiance_or_reflectance(arr, attrs=None, to='REFLECTANCE'):
     num = arr.name.split('_')[-1]
@@ -91,9 +96,11 @@ class Radiance(Generic):
         return MLDataset(OrderedDict((k, to_radiance_or_reflectance(arr, attrs=X.attrs))
                           for k, arr in X.data_vars.items()))
 ```
+
 ### `for_each_array`
 
-See the xarray_filters/notebooks directory for more info on this decorator - short hand for a function on every array in a dataset
+See the xarray_filters/notebooks directory for more info on this decorator - short hand for a function on every array in a dataset.
+
 ```
 @for_each_array
 def set_nans(arr):
@@ -108,9 +115,10 @@ class SetNan(Step):
         X2.attrs.update(X.attrs)
         return X2
 ```
+
 ### Operations on >=1 layer - `data_vars_func`
 
-See the xarray_filters/notebooks directory for more info on this decorator - short hand for a function on every array in a dataset
+See the xarray_filters/notebooks directory for more info on this decorator - short hand for a function on every array in a dataset.
 
 ```
 def normed_diff(a, b):
@@ -129,9 +137,11 @@ class NormedDiffs(Step):
     def transform(self, X, y=None, **kw):
         return normalized_diffs(**X.data_vars)
 ```
+
 ### Parameterize which features are included
 
-Note that scikit-learn the related tools wrapped in elm.pipeline.steps allow feature selection, like removing a constant or near constant column, but it is also possible using logic like that below, to do feature selection earlier in the Pipeline, thereby avoiding unnecessary file loading operations.
+Note that scikit-learn and related tools wrapped in elm.pipeline.steps allow feature selection, like removing a constant or near constant column. It is also possible - using the logic below - to do feature selection earlier in the Pipeline, thereby avoiding unnecessary file loading operations:
+
 ```
 class ChooseBands(Step):
     include_normed_diffs = None
@@ -153,6 +163,7 @@ class ChooseBands(Step):
 ```
 
 ### Dropping NaN's from image perimeters
+
 ```
 class DropRows(Step):
     def transform(self, X, y=None, **kw):
@@ -162,16 +173,20 @@ class DropRows(Step):
         return MLDataset(OrderedDict([('features', features)]))
     fit = transform
 ```
+
 ## Parameterization
 
 The following is an acceptable hyperparameter dict for the Pipeline:
+
 ```
 param_distributions = {'est__n_clusters': list(range(8, 12)),
                        'choose__include_normed_diffs': [True, False],
                        'pca__n_components': list(range(5, 12))}
 ```
+
 ## NSGA-2 Control
 This dictionary controls the NSGA-2:
+
 ```
 
 model_selection = {
@@ -189,6 +204,7 @@ model_selection = {
     'early_stop': None,
 }
 ```
+
 ## Pipeline for xarray + scikit-learn
 ```
 sampler = Sampler()
