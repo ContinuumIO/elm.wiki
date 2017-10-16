@@ -1,7 +1,6 @@
 This page has a few notes on the goals of the YAML spec for Elm Pipeline, a YAML spec for serializing a Pipeline's steps.
 
-The restructuring of scikit-learn interactions with dask and xarray will help
-us use YAML (text) specifications:
+The restructuring of scikit-learn interactions with dask and xarray will help us use YAML (text) specifications:
 
 ```
 from elm.pipeline.steps import decomposition
@@ -13,6 +12,7 @@ class PCA(decomposition.PCA, SpecMixinBaseEstimator):
 p = PCA()
 p.spec
 ```
+
 ```
 {'module': 'elm.pipeline.steps.decomposition',
  'name': 'PCA',
@@ -24,16 +24,17 @@ p.spec
   'tol': 0.0,
   'whiten': False}}
 ```
+
 ```
 p.from_spec(p.spec)
 ```
+
 ```
 PCA(copy=True, iterated_power='auto', n_components=None, random_state=None,
   svd_solver='auto', tol=0.0, whiten=False)
 ```
 
-This is an example from a Pipeline of 9 steps (more needs to be done here to
-serialize each step as shown above for PCA):
+This is an example from a Pipeline of 9 steps (more needs to be done here to serialize each step, as shown above for PCA):
 
 ```
 {'module': 'elm.pipeline.steps.pipeline',
@@ -99,8 +100,7 @@ serialize each step as shown above for PCA):
 ```
 
 
-Cross validation below is not currently working when mixing xarray +
-numpy transformation steps
+Cross validation (below) is a work-in-progress when mixing xarray + numpy transformation steps:
 
 ```
 ea = EaSearchCV(pipe,
