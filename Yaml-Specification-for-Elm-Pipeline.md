@@ -11,6 +11,7 @@ class PCA(decomposition.PCA, SpecMixinBaseEstimator):
 p = PCA()
 p.spec
 ```
+```
 {'module': 'elm.pipeline.steps.decomposition',
  'name': 'PCA',
  'params': {'copy': True,
